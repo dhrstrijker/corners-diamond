@@ -1,0 +1,36 @@
+{
+  "title": "CornersDiamond: Formalized sqrt(2) Improvement for Corner-Free Sets in [N]^2",
+  "description": "Minimal, self-contained proof and end-to-end Lean 4 (v4.33.1 + Mathlib) formalization of the sharp lower bound for corner-free subsets of [N]^2: r_angle(N) >= (1/400000) (N^2 / log_2 N) 2^{-2 sqrt(log_2(4/3)) sqrt(log_2 N)} (and explicitly 2^{-(12885/10000) sqrt(log_2 N)}), cutting Ben Green's (2021) and Zach Hunter's (2022) exponent constant 2 sqrt(2 log_2(4/3)) approx 1.8222 by an exact factor of sqrt(2) to 1.2885 via an elementary isolated-point modulo-p construction (zero Siegel theorem, zero Voronoi cells, zero gamma function). STATUS & TRANSPARENCY NOTE: This repository and accompanying preprint were prepared with AI assistance, are not yet peer-reviewed, and are still undergoing final human verification by the author. Trust boundary: the main [N]^2 asymptotic and explicit theorems pinned in lean/Statements.lean are purely Lean 4 kernel-verified (leanchecker replayed across 5/5 modules, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only), depending solely on the Lean 4 kernel, Mathlib, and the two-line CornerFree definition in Defs.lean; the prose exposition in paper/main.pdf and the literature audit in docs/REFEREE_AUDIT.md remain subject to human review.",
+  "upload_type": "software",
+  "publication_date": "2026-12-01",
+  "creators": [
+    {
+      "name": "Strijker, Dylan"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "additive combinatorics",
+    "corner-free sets",
+    "Behrend construction",
+    "triangle removal lemma",
+    "Lean 4",
+    "Mathlib",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dhrstrijker/finite-corners-diamond",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/dhrstrijker/corners-diamond",
+      "relation": "isIdenticalTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}

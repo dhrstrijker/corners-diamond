@@ -22,7 +22,11 @@ The core argument takes about ten lines:
 Attached is a 6-page standalone PDF containing both proofs in full, and the Lean 4 verification repository (with passing `leanchecker` CI) is at:
 https://github.com/dhrstrijker/corners-diamond
 
-I would be very grateful if you could let me know whether you see any gap in the argument or whether this observation is already known in the literature. (Full disclosure: AI/LLM tools were used to explore constructions, draft prose, and produce the Lean 4 formalization.)
+**Transparency & trust boundary:** This preprint and repository were prepared with AI assistance, are not yet peer-reviewed, and are still undergoing my own final human verification. The main $[N]^2$ asymptotic and explicit theorems pinned in `lean/Statements.lean` are purely Lean 4 kernel-verified (`leanchecker`-replayed, zero `sorry`, standard axioms only — depending solely on the Lean 4 kernel, Mathlib, and the two-line `CornerFree` definition in `Defs.lean`), whereas the prose exposition in `paper/main.pdf` and literature audit remain subject to human review.
+
+I would be very grateful if you could let me know whether you see any gap in the argument or whether this observation is already known in the literature.
+
+*(P.S. A companion repository and Lean 4 formalization transferring the same Euclidean-ball mechanism to finite abelian groups — giving rate $2\sqrt{3} \approx 3.4641$ over $\mathbb{F}_2^n$ beyond FunSearch's $137^{1/4}$ and $r_\angle(\mathbb{Z}_m^n) \ge (\sqrt{3}/2)^n m^{2n-2}/(25500\,n^{5/2})$ — is available at https://github.com/dhrstrijker/finite-corners-diamond.)*
 
 Best regards,
 Dylan Strijker

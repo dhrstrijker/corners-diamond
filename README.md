@@ -2,6 +2,12 @@
 
 [![Verify CornersDiamond Lean 4 Proof](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml/badge.svg)](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml)
 
+> **Status & Transparency Notice**
+>
+> This repository and accompanying preprint were prepared with AI assistance, are **not yet peer-reviewed**, and are **still undergoing final human verification by the author**.
+>
+> **Exact Trust Boundary:** All main $[N]^2$ theorems pinned in [`lean/Statements.lean`](lean/Statements.lean) (`corners_main_asymptotic`, `corners_main_eps`, `corners_main_explicit`, `cornerFree_iff_int`, `const_exact_lt_explicit`, `const_sqrt2_ratio`) are purely **Lean 4.33.1 kernel-verified** (`leanchecker`-replayed across 5/5 modules, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only) — their mathematical correctness depends only on the Lean 4 kernel, Mathlib, and inspecting the two-line `CornerFree` definition in [`lean/CornersDiamond/Defs.lean`](lean/CornersDiamond/Defs.lean), not on human prose review. The prose exposition in `paper/main.pdf` (including the continuous Siegel–Voronoi proof) and the literature audit in `docs/REFEREE_AUDIT.md` remain subject to human review. Feedback and pointers to any prior literature are warmly welcomed.
+
 A minimal, self-contained proof and end-to-end **Lean 4 (v4.33.1 + Mathlib)** formalization of the sharp lower bound for corner-free subsets of $[N]^2 = \{0, 1, \dots, N-1\}^2$:
 
 $$r_\angle(N) \ge \frac{1}{400000}\,\frac{N^2}{\log_2 N}\,2^{-2\sqrt{\log_2(4/3)}\sqrt{\log_2 N}} \qquad \bigl(2\sqrt{\log_2(4/3)} \approx 1.288468\bigr)$$
@@ -36,3 +42,7 @@ lake exe cache get   # on a fresh machine without local Mathlib oleans
 cd ..
 python3 verify/audit_lambda_a.py
 ```
+
+## Companion Repository (Finite Abelian Groups)
+
+For the finite-group transfer of this Euclidean-ball mechanism to $H \times H$ (establishing $r_\angle(\mathbb{Z}_m^n) \ge (\sqrt{3}/2)^n m^{2n-2}/(25500\,n^{5/2})$, rate $2\sqrt{3} \approx 3.4641$ over $\mathbb{F}_2^n$ surpassing DeepMind FunSearch's $137^{1/4}$, $9\sqrt{3}/2 \approx 7.7942$ over $\mathbb{F}_3^n$, and an end-to-end Lean 4 formalization in even dimensions), see our companion repository [**`finite-corners-diamond`**](https://github.com/dhrstrijker/finite-corners-diamond).

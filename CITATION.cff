@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 library, verifier, or manuscript, please cite it as below."
+type: software
+title: "CornersDiamond: Formalized sqrt(2) Improvement for Corner-Free Sets in [N]^2"
+authors:
+  - family-names: Strijker
+    given-names: Dylan
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/dhrstrijker/corners-diamond"
+abstract: >-
+  Self-contained proof and end-to-end Lean 4 (v4.33.1 + Mathlib, leanchecker-replayed)
+  formalization of r_angle([N]^2) >= (1/400000) (N^2 / log_2 N) 2^{-2 sqrt(log_2(4/3)) sqrt(log_2 N)},
+  improving Green (2021) and Hunter (2022) by an exact factor of sqrt(2) via an elementary
+  isolated-point modulo-p construction. Prepared with AI assistance; not yet peer-reviewed;
+  formal statements are kernel-verified while prose exposition remains under human review.
+keywords:
+  - additive combinatorics
+  - corner-free sets
+  - Lean 4
+  - formal verification
+references:
+  - type: software
+    title: "FiniteCornersDiamond: Elementary (2*sqrt(3))^n Corner-Free Sets in Finite Abelian Groups and Lean 4 Verification"
+    authors:
+      - family-names: Strijker
+        given-names: Dylan
+    year: 2026
+    repository-code: "https://github.com/dhrstrijker/finite-corners-diamond"
