@@ -1,0 +1,36 @@
+import CornersDiamond
+
+#print axioms CornersDiamond.CornerFree
+#print axioms CornersDiamond.cornerFree_iff_int
+#print axioms CornersDiamond.sqNorm
+#print axioms CornersDiamond.intBall
+#print axioms CornersDiamond.intBallPairs
+#print axioms CornersDiamond.phi
+#print axioms CornersDiamond.sqNorm_nonneg
+#print axioms CornersDiamond.sqNorm_eq_zero_iff
+#print axioms CornersDiamond.sqNorm_pos_of_ne_zero
+#print axioms CornersDiamond.mem_intBall_iff
+#print axioms CornersDiamond.sqNorm_sub_le_four_mul
+#print axioms CornersDiamond.sqNorm_parallelogram
+#print axioms CornersDiamond.phi_add
+#print axioms CornersDiamond.phi_sub
+#print axioms CornersDiamond.isoPoints
+#print axioms CornersDiamond.goodPairs
+#print axioms CornersDiamond.exists_cornerFree_of_intBall
+#print axioms CornersDiamond.intToEuclid
+#print axioms CornersDiamond.unitCube
+#print axioms CornersDiamond.card_intBall_le_vol
+#print axioms CornersDiamond.ballPairsSet
+#print axioms CornersDiamond.bernoulli_sub
+#print axioms CornersDiamond.card_intBallPairs_ge
+#print axioms CornersDiamond.one_third_lt_logb2_four_thirds
+#print axioms CornersDiamond.one_fourth_lt_logb2_four_thirds
+#print axioms CornersDiamond.logb2_four_thirds_lt_rational
+#print axioms CornersDiamond.logb2_four_thirds_lt_half
+#print axioms CornersDiamond.const_exact_lt_explicit
+#print axioms CornersDiamond.const_sqrt2_ratio
+#print axioms CornersDiamond.logb2_le_eight_mul_fourth_root
+#print axioms CornersDiamond.params_and_bound
+#print axioms CornersDiamond.corners_main_asymptotic
+#print axioms CornersDiamond.corners_main_eps
+#print axioms CornersDiamond.corners_main_explicit

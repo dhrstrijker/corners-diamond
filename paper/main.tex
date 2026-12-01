@@ -1,0 +1,263 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rc}{r_{\angle}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\lb}{\log_2}
+
+\title[A $\sqrt{2}$ improvement for corner-free sets]{A $\sqrt{2}$ improvement in the lower bound\\ for corner-free sets in $[N]^2$}
+\author{Dylan Strijker}
+\date{1 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+A \emph{corner} in $\Z^2$ is a triple of the form $\{(x,y),(x+d,y),(x,y+d)\}$ with $d\in\Z\setminus\{0\}$. Writing $\rc(N)$ for the maximum size of a corner-free subset of $[N]^2=\{0,1,\dots,N-1\}^2$, we prove that
+\[
+  \rc(N)\ \gg\ \frac{N^2}{(\lb N)^{1/4}}\,2^{-2\sqrt{\lb(4/3)}\,\sqrt{\lb N}},
+\]
+improving the leading exponent constant $2\sqrt{2\lb(4/3)}=1.822169\ldots$ of Green (2021) and Hunter (2022) by an exact factor of $\sqrt{2}$ to $2\sqrt{\lb(4/3)}=1.288468\ldots$. We present two self-contained proofs. The first uses Siegel's mean value theorem to find a unimodular lattice in $\R^D$ whose open Voronoi cell captures the Euclidean-ball self-convolution density $I(B_D)\gg D^{-1/2}(\sqrt{3}/2)^D$. The second avoids Siegel's theorem, Voronoi cells, and the gamma function altogether: it projects an integer Euclidean ball in $\Z^{2m}$ modulo a prime $p\in[N,2N]$ via a random linear map $\phi_a:\Z^{2m}\to\Z/p\Z$ and retains only the \emph{isolated} points of the ball under $\phi_a$, giving the explicit bound
+\[
+  \rc(N)\ \ge\ \frac{1}{400000}\,\frac{N^2}{\lb N}\,2^{-2\sqrt{\lb(4/3)}\,\sqrt{\lb N}}
+\]
+for all sufficiently large $N$. The entire second proof---from the definition of a corner on $\N\times\N$ to both the sharp asymptotic bound above and the explicit threshold $1.2885$---has been formally verified end-to-end in Lean~4 with Mathlib and replayed through \texttt{leanchecker}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For $N\ge 1$, let $[N]=\{0,1,\dots,N-1\}$ and let $\rc(N)$ denote the maximum cardinality of a subset $A\subseteq [N]^2$ containing no non-trivial \emph{corner}
+\[
+  \{(x,y),\ (x+d,y),\ (x,y+d)\},\qquad x,y,d\in\Z,\quad d\neq 0.
+\]
+(Note that allowing both signs of $d$ is equivalent to forbidding both $\{(x,y),(x+h,y),(x,y+h)\}$ and $\{(x+h,y+h),(x,y+h),(x+h,y)\}$ for $h\in\Z_{>0}$.) Throughout, $\lb$ denotes the base-$2$ logarithm and $\norm{\cdot}$ denotes the Euclidean norm on $\R^D$.
+
+For decades, the strongest lower bound for $\rc(N)$ came from projecting a Behrend $3$-AP-free set~\cite{Behrend} via $(x,y)\mapsto x+2y$, yielding $\rc(N)\ge N^2\,2^{-(2\sqrt{2}+o(1))\sqrt{\lb N}}$. Linial and Shraibman~\cite{LinialShraibman} lowered the constant $2\sqrt{2}\approx 2.828$ to $2\sqrt{\lb e}\approx 2.402$, and Green~\cite{Green} gave a remarkable one-page base-$q$ digit construction achieving
+\[
+  \rc(N)\ \ge\ N^2\,2^{-(2\sqrt{2\lb(4/3)}+o(1))\sqrt{\lb N}},
+  \qquad 2\sqrt{2\lb(4/3)} = 1.822169\ldots.
+\]
+Hunter~\cite{HunterTorus} recast Green's argument on the torus $\T^D=(\R/\Z)^D$ and sharpened the lower-order factor to
+\begin{equation}\label{eq:hunter22}
+  \rc(N)\ \gg\ (\lb N)^{1/4}\,N^2\,2^{-2\sqrt{2\lb(4/3)}\,\sqrt{\lb N}}.
+\end{equation}
+In the opposite direction, Jaber, Liu, Lovett, Ostuni and Sawhney~\cite{JLLOS} recently proved the quasipolynomial upper bound $\rc(N)\le N^2\exp(-(\log N)^{\Omega(1)})$.
+
+Why did the constant $2\sqrt{2\lb(4/3)}$ arise in~\cite{Green,HunterTorus}? In both papers, the underlying density factor $(3/4)^D$ is the self-convolution volume of the unit cube $Q=[-\frac{1}{2},\frac{1}{2})^D$:
+\[
+  I(K)\ :=\ \frac{\vol\{(u,v)\in K^2:\ u+v\in K\}}{\vol(K)^2}
+\]
+satisfies $I(Q)=(3/4)^D$, whereas by Riesz's rearrangement inequality $I(K)$ is maximized among sets of fixed volume by the Euclidean ball $B_D=\{x\in\R^D:\norm{x}\le 1\}$, for which $I(B_D) = \Theta(D^{-1/2})(\sqrt{3}/2)^D = \Theta(D^{-1/2})(3/4)^{D/2}$. In July 2025, Hunter~\cite{HunterRemoval} exploited precisely this cube-to-ball gain to double the exponent constant in the lower bound for the triangle removal lemma, while noting in Section~4.1 of~\cite{HunterRemoval} that embedding his $D$-dimensional ball construction directly into $\Z^2$ produces a corner-free set only inside $[2^D n]^2$---the $2^D$ blow-up from Freiman-embedding $B+B$ destroys the gain for corners.
+
+The point of this note is that for corners one never needs an injective map on $B+B$: injectivity on a \emph{single} set of density $\Theta(1)$ already prevents wrap-around, because the corner condition forces both $u'+v$ and $u+v'$ to lie inside that same set. Implementing this observation with either unimodular Voronoi cells or random linear projections modulo a prime removes the $2^D$ loss completely and cuts the constant in~\eqref{eq:hunter22} by an exact factor of $\sqrt{2}$.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+For all sufficiently large $N$,
+\begin{equation}\label{eq:main-siegel}
+  \rc(N)\ \gg\ \frac{N^2}{(\lb N)^{1/4}}\,2^{-2\sqrt{\lb(4/3)}\,\sqrt{\lb N}},
+\end{equation}
+where $2\sqrt{\lb(4/3)} = 1.28846808\ldots$. Moreover, an entirely elementary construction (avoiding Siegel's mean value theorem, Voronoi cells, and the gamma function) yields
+\begin{equation}\label{eq:main-elem}
+  \rc(N)\ \ge\ \frac{1}{400000}\,\frac{N^2}{\lb N}\,2^{-2\sqrt{\lb(4/3)}\,\sqrt{\lb N}}
+\end{equation}
+for all $N\ge 2^{2560000}$, and in particular $\rc(N)\ge N^2\,2^{-(12885/10000)\sqrt{\lb N}}$ for all sufficiently large $N$.
+\end{theorem}
+
+The elementary bound~\eqref{eq:main-elem} and its corollaries have been formally verified in Lean~4 (v4.33.1) with Mathlib; see Section~\ref{sec:lean}.
+
+\section{First proof: Siegel's mean value theorem and Voronoi cells}\label{sec:siegel}
+
+Let $D\ge 2$, let $B_D(x,r)=\{y\in\R^D:\norm{y-x}\le r\}$, and write $\omega_D=\vol(B_D(0,1))=\pi^{D/2}/\Gamma(D/2+1)$. For a lattice $\Lambda\subset\R^D$ of covolume $1$, write $\T_\Lambda=\R^D/\Lambda$, $\pi:\R^D\to\T_\Lambda$ for the quotient map, $\norm{\delta}_\Lambda=\min\{\norm{y}:\pi(y)=\delta\}$, and
+\[
+  V(\Lambda)\ =\ \{x\in\R^D:\ \norm{x}<\norm{x-\lambda}\ \text{for all }\lambda\in\Lambda\setminus\{0\}\}
+\]
+for its open Voronoi cell.
+
+\begin{lemma}[Voronoi corner block]\label{lem:voronoi}
+Let $\Lambda\subset\R^D$ be a lattice of covolume $1$, $V=V(\Lambda)$, and set
+\[
+  T_\Lambda = \{(u,v)\in V^2:\ u+v\in V\},\qquad f(u,v) = \norm{u-v}^2.
+\]
+Then $\pi$ is injective on $V$. Moreover, whenever $(u,v),(u',v_1),(u_2,v')\in T_\Lambda$ and $\delta\in\T_\Lambda$ satisfy $\pi(u')=\pi(u)+\delta$, $\pi(v_1)=\pi(v)$, $\pi(u_2)=\pi(u)$, and $\pi(v')=\pi(v)+\delta$, we have $v_1=v$, $u_2=u$, $u'-u=v'-v=:\Delta$ with $\pi(\Delta)=\delta$, and
+\begin{equation}\label{eq:parallelogram}
+  f(u',v)+f(u,v')-2f(u,v)\ =\ 2\norm{\Delta}^2\ \ge\ 2\norm{\delta}_\Lambda^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $x,y\in V$ satisfy $\lambda:=x-y\in\Lambda\setminus\{0\}$, then $\norm{x}<\norm{x-\lambda}=\norm{y}<\norm{y+\lambda}=\norm{x}$, a contradiction; thus $\pi$ is injective on $V$. Hence $v_1=v$ and $u_2=u$. Both $u'+v$ and $u+v'$ lie in $V$ and have the same projection $\pi(u)+\pi(v)+\delta$, so injectivity gives $u'+v=u+v'$, i.e.\ $\Delta:=u'-u=v'-v$ with $\pi(\Delta)=\delta$. Setting $w=u-v$, the parallelogram identity yields $\norm{w+\Delta}^2+\norm{w-\Delta}^2-2\norm{w}^2=2\norm{\Delta}^2\ge 2\norm{\delta}_\Lambda^2$.
+\end{proof}
+
+\begin{lemma}[Euclidean ball self-convolution]\label{lem:ball}
+For every $D\ge 2$,
+\[
+  I(B_D)\ \ge\ \frac{1}{13\sqrt{D}}\left(\frac{\sqrt{3}}{2}\right)^{D+1}.
+\]
+\end{lemma}
+\begin{proof}
+Fix $u\in B_D$. If $u=0$, then $\vol\{v\in B_D:u+v\in B_D\}=\omega_D$. If $u\neq 0$, set $e=-u/\norm{u}$; whenever $v\in B_D$ satisfies $\ip{v}{e}\ge \frac{1}{2}$, we have $\norm{u+v}^2=\norm{u}^2-2\norm{u}\ip{v}{e}+\norm{v}^2\le \norm{v}^2+\norm{u}(\norm{u}-1)\le 1$, so $u+v\in B_D$. Thus $I(B_D)\ge \gamma_D(\frac{1}{2}):=\vol\{y\in B_D:y_1\ge\frac{1}{2}\}/\omega_D$. Putting $\eta=\frac{1}{4D}$, for $s\in[\frac{1}{2},\frac{1}{2}+\eta]$ we have $1-s^2=\frac{3}{4}-(s-\frac{1}{2})-(s-\frac{1}{2})^2\ge \frac{3}{4}-\eta-\eta^2\ge \frac{3}{4}-\frac{3}{8D}=\frac{3}{4}(1-\frac{1}{2D})$ (since $\eta^2\le \frac{1}{8D}$ for $D\ge 2$). Hence
+\[
+  \omega_D\gamma_D\Bigl(\tfrac{1}{2}\Bigr)
+  = \omega_{D-1}\int_{1/2}^{1}(1-s^2)^{(D-1)/2}\,ds
+  \ge \omega_{D-1}\cdot\frac{1}{4D}\cdot\Bigl(\frac{3}{4}\Bigr)^{(D-1)/2}\Bigl(1-\frac{1}{2D}\Bigr)^{(D-1)/2}.
+\]
+Since $(1-\frac{1}{2D})^{(D-1)/2}\ge e^{-1/4}$ for $D\ge 2$ and $\omega_{D-1}/\omega_D=\Gamma(\frac{D}{2}+1)/(\sqrt{\pi}\Gamma(\frac{D+1}{2}))\ge \sqrt{D/(2\pi)}$ by Gautschi's inequality, we obtain $\gamma_D(\frac{1}{2})\ge (4\sqrt{2\pi}\,e^{1/4}\cdot \frac{3}{4})^{-1} D^{-1/2}(\sqrt{3}/2)^{D+1}\ge \frac{1}{13\sqrt{D}}(\sqrt{3}/2)^{D+1}$.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:main-siegel}]
+Let $D\ge 2$ and $N\ge 2$, and choose $r>0$ such that $\omega_D r^D = \frac{2}{9}$. Let $X_D = SL_D(\R)/SL_D(\Z)$ carry its $SL_D(\R)$-invariant probability measure $\mu_D$. For each lattice $\Lambda\in X_D$, define the truncated Voronoi block
+\[
+  T'_\Lambda\ :=\ \{(u,v)\in V(\Lambda)^2:\ u+v\in V(\Lambda),\ \norm{u}<r,\ \norm{v}<r,\ \norm{u+v}<r\}.
+\]
+A point $x\in\R^D$ lies in $V(\Lambda)$ if and only if $(\Lambda\setminus\{0\})\cap B_D(x,\norm{x})=\emptyset$. Fix $(u,v)\in B_D(0,r)^2$ with $u+v\in B_D(0,r)$ and let $S(u,v):=B_D(u,\norm{u})\cup B_D(v,\norm{v})\cup B_D(u+v,\norm{u+v})$; then $\vol(S(u,v))\le 3\omega_D r^D = \frac{2}{3}$. By Siegel's mean value theorem~\cite{Siegel} (which requires only $D\ge 2$ and Borel measurability, with no symmetry assumption on $S(u,v)$, and note $\{0\}$ has Lebesgue measure zero),
+\[
+  \int_{X_D}\#\bigl((\Lambda\setminus\{0\})\cap S(u,v)\bigr)\,d\mu_D(\Lambda)\ =\ \vol(S(u,v))\ \le\ \frac{2}{3},
+\]
+so $\mu_D\{\Lambda:(u,v)\in T'_\Lambda\}\ge 1-\frac{2}{3}=\frac{1}{3}$. Since $\{(g,u,v):(u,v)\in T'_{g\Z^D}\}$ is a countable intersection of open sets (one for each $z\in\Z^D\setminus\{0\}$ and each of $u,v,u+v$), Tonelli's theorem gives
+\[
+  \int_{X_D}\vol(T'_\Lambda)\,d\mu_D(\Lambda)\ \ge\ \frac{1}{3}(\omega_D r^D)^2 I(B_D)\ =\ \frac{4}{243}\,I(B_D).
+\]
+Fix a lattice $\Lambda\in X_D$ with $\vol(T'_\Lambda)\ge \frac{4}{243}I(B_D)$.
+
+Now choose $R>0$ with $(N-1)\omega_D R^D=\frac{1}{2}$. For uniform $\alpha\in\T_\Lambda$ and each $1\le h\le N-1$, multiplication by $h$ preserves Haar measure on $\T_\Lambda$, and $\mu_{\T_\Lambda}(\pi(B_D(0,R)))\le \omega_D R^D$ unconditionally (even if $R$ exceeds the packing radius of $\Lambda$). By the union bound and symmetry $\norm{-\delta}_\Lambda=\norm{\delta}_\Lambda$, there exists $\alpha\in\T_\Lambda$ such that $\norm{h\alpha}_\Lambda\ge R$ for all $1\le \abs{h}\le N-1$. Averaging over $(\theta_1,\theta_2)\in\T_\Lambda^2$, there exists $(\theta_1,\theta_2)$ such that
+\[
+  B\ :=\ \{(x,y)\in[N]^2:\ (x\alpha+\theta_1,\ y\alpha+\theta_2)\in \pi^2(T'_\Lambda)\}
+\]
+satisfies $\abs{B}\ge \vol(T'_\Lambda)N^2\ge \frac{4}{243}I(B_D)N^2$. For $(x,y)\in B$, let $(u(x,y),v(x,y))\in T'_\Lambda$ be its unique lift; then $F(x,y):=\norm{u(x,y)-v(x,y)}^2\in [0,4r^2)$. Partition $[0,4r^2)$ into $K=\lceil 4r^2/R^2\rceil$ intervals of length $R^2$. By Lemma~\ref{lem:voronoi}, any corner in one slice $A_j=\{p\in B:F(p)\in[jR^2,(j+1)R^2)\}$ would yield $2R^2 > F(x+d,y)+F(x,y+d)-2F(x,y)\ge 2\norm{d\alpha}_\Lambda^2\ge 2R^2$, a contradiction. Crucially, $\omega_D$ cancels identically in the ratio
+\[
+  \frac{4r^2}{R^2}\ =\ 4\Bigl(\frac{\omega_D r^D}{\omega_D R^D}\Bigr)^{2/D}
+  \ =\ 4\Bigl(\frac{4(N-1)}{9}\Bigr)^{2/D}\ <\ 4N^{2/D},
+\]
+so $K\le 5N^{2/D}$ and the largest slice $A\subseteq[N]^2$ is corner-free with
+\[
+  \abs{A}\ \ge\ \frac{4}{1215}\,I(B_D)\,N^{2-2/D}.
+\]
+Applying Lemma~\ref{lem:ball} and setting $D=\lfloor 2\sqrt{\lb N/\lb(4/3)}\rfloor$ yields~\eqref{eq:main-siegel}, since rounding $D$ changes the exponent $\frac{D}{2}\lb(4/3)+\frac{2}{D}\lb N$ by at most $O((\lb N)^{-1/2})$ and $D^{-1/2}\asymp (\lb N)^{-1/4}$.
+\end{proof}
+
+\section{Second proof: isolated points modulo a prime}\label{sec:elementary}
+
+We now give a completely elementary proof of~\eqref{eq:main-elem} that uses no Haar measure on $SL_D(\R)/SL_D(\Z)$, no Voronoi cells, and no gamma function. Averaging over hyperplanes $\Lambda_a=\{v\in\Z^D:\ip{a}{v}\equiv 0\pmod p\}$ (``Construction~A'') is a standard tool in lattice coding~\cite{Loeliger,ELZ}; here we observe that simply deleting colliding points inside a single integer ball replaces Voronoi cells by a one-line definition.
+
+For $D,R\in\N$, define the finite integer ball and its sum-pairs
+\begin{align*}
+  B_\Z(D,R) &:= \{u\in\Z^D:\ \norm{u}^2\le R^2\},\\
+  P_\Z(D,R) &:= \{(u,v)\in B_\Z(D,R)^2:\ u+v\in B_\Z(D,R)\}.
+\end{align*}
+
+\begin{proposition}[Isolated-point modulo-$p$ reduction]\label{prop:isolated}
+Let $D\ge 1$, $N\ge 2$, $R\in\N$, and let $p\ge N$ be prime. Suppose $2R<p$ and $9\,\abs{B_\Z(D,R)}\le 2p$. Then there exists a corner-free set $A\subseteq[N]^2$ such that
+\begin{equation}\label{eq:finite-bound}
+  N^2\,\abs{P_\Z(D,R)}\ \le\ 3\,p^2\,(4R^2+1)\,\abs{A}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For each $a\in(\Z/p\Z)^D\setminus\{0\}$, define the homomorphism $\phi_a(u)=\sum_{i=1}^D a_i u_i\pmod p$ and call $u\in B_\Z(D,R)$ \emph{isolated} under $\phi_a$ if no $w\in B_\Z(D,R)\setminus\{u\}$ satisfies $\phi_a(w)=\phi_a(u)$. Let $U_a\subseteq B_\Z(D,R)$ be the set of isolated points and
+\[
+  T'_a\ :=\ \{(u,v)\in P_\Z(D,R):\ u,v,u+v\in U_a\}.
+\]
+By definition, $\phi_a$ is injective on $U_a$. For any distinct $u,w\in B_\Z(D,R)$, the difference $\lambda=u-w\neq 0$ satisfies $\abs{\lambda_i}\le 2R<p$ for every $i$, so $\lambda\not\equiv 0\pmod p$; hence $a\mapsto\phi_a(\lambda)$ vanishes for exactly $p^{D-1}-1$ choices of $a\in(\Z/p\Z)^D\setminus\{0\}$. Summing over $w\in B_\Z(D,R)\setminus\{u\}$ for each of $u,v,u+v$, every $(u,v)\in P_\Z(D,R)$ fails to lie in $T'_a$ for at most $3\abs{B_\Z(D,R)}(p^{D-1}-1)$ values of $a$. Since $9\abs{B_\Z(D,R)}\le 2p$ and $p(p^{D-1}-1)=p^D-p\le p^D-1$, we get
+\[
+  3\,\#\{a\neq 0:(u,v)\in T'_a\}\ \ge\ 3(p^D-1)-2(p^D-1)\ =\ p^D-1.
+\]
+Averaging over $a\in(\Z/p\Z)^D\setminus\{0\}$ yields some $a\neq 0$ with $3\abs{T'_a}\ge\abs{P_\Z(D,R)}$.
+
+Fix such an $a$. Since $\phi_a$ is injective on $U_a$, the set $U:=\{(\phi_a(u),\phi_a(v)):(u,v)\in T'_a\}\subseteq(\Z/p\Z)^2$ has $\abs{U}=\abs{T'_a}$. By exact double counting over all $\theta\in(\Z/p\Z)^2$, there exists $\theta=(\theta_1,\theta_2)$ such that $B_\theta:=\{(x,y)\in[N]^2:(x+\theta_1,y+\theta_2)\bmod p\in U\}$ satisfies $p^2\abs{B_\theta}\ge N^2\abs{T'_a}$. For $(x,y)\in B_\theta$ with unique lift $(u,v)\in T'_a$, the integer potential $F(u,v)=\norm{u-v}^2$ lies in $\{0,1,\dots,4R^2\}$ (since $\norm{u-v}^2\le 2\norm{u}^2+2\norm{v}^2\le 4R^2$). By the pigeonhole principle, some level set $A=\{(x,y)\in B_\theta:F(u,v)=c\}$ satisfies $(4R^2+1)\abs{A}\ge\abs{B_\theta}$, giving~\eqref{eq:finite-bound}.
+
+Finally, $A$ is corner-free: if $(x,y),(x+d,y),(x,y+d)\in A$ with $d\neq 0$, then $0<\abs{d}<N\le p$, so $d\not\equiv 0\pmod p$. Injectivity of $\phi_a$ on $U_a$ forces the lifts $(u,v),(u',v),(u,v')\in T'_a$ to satisfy $u'+v=u+v'$, so $\Delta:=u'-u=v'-v\in\Z^D$ has $\phi_a(\Delta)=d\bmod p\neq 0$, whence $\norm{\Delta}^2\ge 1$. The parallelogram identity gives $2c=F(u',v)+F(u,v')=2F(u,v)+2\norm{\Delta}^2\ge 2c+2$, a contradiction.
+\end{proof}
+
+To bound $\abs{B_\Z(2m,R)}$ and $\abs{P_\Z(2m,R)}$ in even dimension $D=2m$ without gamma functions or Wendel/Gautschi inequalities, we use the exact volume $\omega_{2m}=\pi^m/m!$ and embed a $2$-dimensional slice cylinder inside the half-cap.
+
+\begin{lemma}[Even-dimension lattice ball counts]\label{lem:ballcount}
+Let $m\ge 2$ and $R\in\N$. Then:
+\begin{enumerate}
+\item[(a)] $\displaystyle \abs{B_\Z(2m,R)}\ \le\ \bigl(R+\sqrt{2m}\bigr)^{2m}\,\frac{\pi^m}{m!}$.
+\item[(b)] For every real $r'>0$ with $r'+2\sqrt{2m}\le R$,
+\[
+  \abs{P_\Z(2m,R)}\ \ge\ \frac{1}{60m}\left(\frac{3}{4}\right)^m \left((r')^{2m}\,\frac{\pi^m}{m!}\right)^2.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Assign to each $u\in\Z^{2m}$ the half-open unit cube $Q_0(u)=\prod_{i=1}^{2m}[u_i,u_i+1)$, of volume $1$ and diameter $\sqrt{2m}$. The cubes $Q_0(u)$ for $u\in B_\Z(2m,R)$ are pairwise disjoint and contained in $B_{2m}(0,R+\sqrt{2m})$, proving~(a). Conversely, rounding each coordinate down via $x\mapsto(\lfloor x_i\rfloor)$ maps every pair $(x,y)\in B_{2m}(0,r')^2$ with $x+y\in B_{2m}(0,r')$ into $Q_0(u)\times Q_0(v)$ for some $(u,v)\in P_\Z(2m,R)$, so $\abs{P_\Z(2m,R)}\ge \vol\{(x,y)\in B_{2m}(0,r')^2:x+y\in B_{2m}(0,r')\}$.
+
+For any fixed $x\in B_{2m}(0,r')$, rotating $-x/\norm{x}$ to the first coordinate shows that $\{y\in B_{2m}(0,r'):x+y\in B_{2m}(0,r')\}$ has volume at least that of the half-cap $\{z\in B_{2m}(0,r'):z_1\ge r'/2\}$ (since $\norm{x}^2-2\norm{x}z_1\le \norm{x}(\norm{x}-r')\le 0$). Splitting $\R^{2m}=\R^2\times\R^{2m-2}$, this half-cap contains the product cylinder
+\[
+  \Bigl[\frac{r'}{2},\ \frac{r'}{2}+h\Bigr]\ \times\ [-h,h]\ \times\ B_{2m-2}\bigl(0,\rho\bigr),
+  \qquad h:=\frac{r'}{4m},\quad \rho:=r'\sqrt{\frac{3}{4}-\frac{1}{2m}},
+\]
+because $(\frac{1}{2}+\frac{1}{4m})^2+(\frac{1}{4m})^2=\frac{1}{4}+\frac{1}{4m}+\frac{1}{8m^2}\le \frac{1}{4}+\frac{1}{2m}$. Using $\omega_{2m-2}/\omega_{2m}=m/\pi$ and Bernoulli's inequality $(1-\frac{2}{3m})^{m-1}\ge 1-\frac{2(m-1)}{3m}\ge\frac{1}{3}$, the cylinder volume is
+\begin{align*}
+  2h^2\cdot\frac{\pi^{m-1}}{(m-1)!}\rho^{2m-2}
+  &\ =\ \frac{1}{8\pi m}\Bigl(\frac{3}{4}\Bigr)^{m-1}\Bigl(1-\frac{2}{3m}\Bigr)^{m-1}\vol(B_{2m}(0,r'))\\
+  &\ \ge\ \frac{1}{18\pi m}\Bigl(\frac{3}{4}\Bigr)^m\vol(B_{2m}(0,r')).
+\end{align*}
+Integrating over $x\in B_{2m}(0,r')$ and noting $18\pi<60$ gives~(b).
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:main-elem}]
+Let $N\ge 2^{2560000}$, put $n=\lb N\ge 2560000$, $u=n^{1/4}\ge 40$, $L=\lb(4/3)\in(\frac{1}{3},\frac{1}{2})$, $m_0=\sqrt{n/L}$, and $m=\lfloor m_0\rfloor\ge 2$. Pick a prime $p\in(N,2N]$ by Bertrand's postulate, define $\mathrm{rad}>0$ by $\mathrm{rad}^{2m}\pi^m/m!=\frac{2}{9}p$, and set $R=\lfloor \mathrm{rad}-\sqrt{2m}\rfloor$ and $r'=R-2\sqrt{2m}$.
+By Lemma~\ref{lem:ballcount}(a), $9\abs{B_\Z(2m,R)}\le 2p$. Using $m!\ge 1$, $\pi<4$, and the elementary bound $\lb n = \frac{4\ln u}{\ln 2}\le 8u$, we have $(40m^2)^{2m}\le 2^{(15+16u)m}\le 2^{n-3-2m}\le \frac{1}{8}N/4^m\le \mathrm{rad}^{2m}$, so $\mathrm{rad}\ge 40m^2$. Since $3\sqrt{2m}+1\le 5m$, we have $r'\ge \mathrm{rad}-5m>0$, and Bernoulli's inequality gives $(r'/\mathrm{rad})^{4m}\ge 1-20m^2/\mathrm{rad}\ge\frac{1}{2}$. In the other direction, $m!\le m^m$ and $\pi>1$ give $R^{2m}\le 2m^m N\le (2m N^{1/m})^m$, so $R^2\le 2m N^{1/m}$, whence $4R^2+1\le 9m N^{1/m}$ and $2R<p$. Finally, $mL+n/m=2\sqrt{Ln}+L(m-m_0)^2/m\le 2\sqrt{Ln}+1$ and $m^2\le n/L<3n$. Combining Proposition~\ref{prop:isolated} with Lemma~\ref{lem:ballcount}(b) yields a corner-free $A\subseteq[N]^2$ with
+\begin{align*}
+  \abs{A}\ &\ge\ \frac{N^2}{3p^2(9mN^{1/m})}\cdot\frac{1}{60m}\Bigl(\frac{3}{4}\Bigr)^m\cdot\frac{1}{2}\Bigl(\frac{2}{9}p\Bigr)^2\\
+  &=\ \frac{1}{65610}\,\frac{N^2}{m^2}\,2^{-(mL+n/m)}
+  \ \ge\ \frac{1}{400000}\,\frac{N^2}{\lb N}\,2^{-2\sqrt{Ln}},
+\end{align*}
+since $65610\cdot 2\cdot 3 = 393660 < 400000$. This establishes~\eqref{eq:main-elem}. Since $2\sqrt{\lb(4/3)}<\frac{12885}{10000}$ (from $2^{569}<3^{359}$), the explicit threshold $1.2885$ follows for all sufficiently large $N$.
+\end{proof}
+
+\section{Sharpness and relation to Hunter (2025)}\label{sec:sharpness}
+
+By Riesz's rearrangement inequality (or the Brascamp--Lieb--Luttinger inequality~\cite{BLL}), among all measurable sets $K_0,K_1,K_2\subset\R^D$ of volume at most $1$, the integral $\iint_{K_1\times K_2}\mathbf{1}_{K_0}(u+v)\,du\,dv$ is maximized when $K_0=K_1=K_2$ is the centered Euclidean ball of volume $1$, where it equals $I(B_D)=(\sqrt{3}/2+o(1))^D$. Thus $2\sqrt{\lb(4/3)}$ is the exact limit of the sum-condition method in Lemma~\ref{lem:voronoi} and Proposition~\ref{prop:isolated}.
+
+Via the standard Ruzsa--Szemer\'edi reduction, a corner-free subset of $[N]^2$ of density $2^{-(c+o(1))\sqrt{\lb N}}$ produces $n$-vertex graphs requiring $\varepsilon n^2$ edge deletions to remove all triangles yet containing at most $\varepsilon^{(1/c^2-o(1))\lb(1/\varepsilon)}n^3$ triangles. Substituting $c=2\sqrt{\lb(4/3)}$ gives $1/c^2 = \frac{1}{4\lb(4/3)} = 0.602355\ldots$, matching the direct graph construction of Hunter~\cite{HunterRemoval} (whereas Green's bound gave $\frac{1}{8\lb(4/3)}=0.301178\ldots$). Theorem~\ref{thm:main} therefore brings corner-free sets in $[N]^2$ up to full parity with the Euclidean-ball triangle-removal exponent.
+
+\section{Formal verification in Lean~4}\label{sec:lean}
+
+The entire elementary proof in Section~\ref{sec:elementary} has been formalized in Lean~4 (v4.33.1) with Mathlib in the accompanying library \texttt{CornersDiamond} (five modules, zero \texttt{sorry}, zero \texttt{decide}/\texttt{native\_decide}, standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only). The kernel-checked headline theorems are pinned against root-qualified Mathlib definitions in \texttt{Statements.lean} and replayed module by module through \texttt{leanchecker}:
+\begin{itemize}
+\item \texttt{cornerFree\_iff\_int}: equivalence between \texttt{CornerFree} on \texttt{Finset ($\N\times\N$)} and Green/Hunter's signed $\Z$-corner definition ($d\neq 0$).
+\item \texttt{exists\_cornerFree\_of\_intBall}: Proposition~\ref{prop:isolated} (purely finite, zero measure theory).
+\item \texttt{card\_intBall\_le\_vol}, \texttt{card\_intBallPairs\_ge}: Lemma~\ref{lem:ballcount}(a)--(b).
+\item \texttt{corners\_main\_asymptotic}, \texttt{corners\_main\_eps}, and \texttt{corners\_main\_explicit}: Theorem~\ref{thm:main} in its sharp $(400000\lb N)^{-1}$ form, its $\forall\varepsilon>0$ form, and its explicit $12885/10000$ form, together with \texttt{const\_exact\_lt\_explicit} and \texttt{const\_sqrt2\_ratio}.
+\end{itemize}
+
+\subsection*{Acknowledgements}
+AI systems (large language models) were used during the exploration of constructions, drafting of prose, and production of the Lean~4 formalization. The author takes full responsibility for all mathematical content.
+
+\begin{thebibliography}{9}
+\bibitem{Behrend} F.~A.~Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc.\ Nat.\ Acad.\ Sci.\ U.S.A.\ \textbf{32} (1946), 331--332.
+\bibitem{BLL} H.~J.~Brascamp, E.~H.~Lieb and J.~M.~Luttinger, \emph{A general rearrangement inequality for multiple integrals}, J.\ Funct.\ Anal.\ \textbf{17} (1974), 227--237.
+\bibitem{ELZ} U.~Erez, S.~Litsyn and R.~Zamir, \emph{Lattices which are good for (almost) everything}, IEEE Trans.\ Inform.\ Theory \textbf{51} (2005), no.~10, 3401--3416.
+\bibitem{Green} B.~Green, \emph{Lower bounds for corner-free sets}, New Zealand J.\ Math.\ \textbf{51} (2021), 1--2; arXiv:2102.11702.
+\bibitem{HunterTorus} Z.~Hunter, \emph{Corner-free sets via the torus}, preprint, arXiv:2209.10012 (2022).
+\bibitem{HunterRemoval} Z.~Hunter, \emph{An improved construction for the triangle removal lemma}, preprint, arXiv:2507.05231 (2025).
+\bibitem{JLLOS} M.~Jaber, Y.~P.~Liu, S.~Lovett, A.~Ostuni and M.~Sawhney, \emph{Quasipolynomial bounds for the corners theorem}, preprint, arXiv:2504.07006 (2025).
+\bibitem{LinialShraibman} N.~Linial and A.~Shraibman, \emph{Larger corner-free sets from better NOF exactly-$N$ protocols}, Discrete Anal.\ 2021, Paper No.~19.
+\bibitem{Loeliger} H.-A.~Loeliger, \emph{Averaging bounds for lattices and linear codes}, IEEE Trans.\ Inform.\ Theory \textbf{43} (1997), no.~6, 1767--1773.
+\bibitem{Siegel} C.~L.~Siegel, \emph{A mean value theorem in geometry of numbers}, Ann.\ of Math.\ (2) \textbf{46} (1945), 340--347.
+\end{thebibliography}
+
+\end{document}
