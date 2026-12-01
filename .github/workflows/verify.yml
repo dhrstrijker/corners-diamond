@@ -17,9 +17,11 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Fetch Mathlib oleans cache
+      - name: Verify toolchain & fetch Mathlib oleans cache
         working-directory: lean
-        run: lake exe cache get
+        run: |
+          lean --version
+          lake exe cache get
 
       - name: Run 6-stage verification harness (layout, words, build, axioms, statements, leanchecker)
         working-directory: lean

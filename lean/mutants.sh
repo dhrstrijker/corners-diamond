@@ -17,7 +17,7 @@ run_mutant() {
   cp -Rp CornersDiamond CornersDiamond.lean Audit.lean Statements.lean axioms.expected \
          lakefile.toml lean-toolchain lake-manifest.json check.sh "$tmp/"
   mkdir -p "$tmp/.lake"
-  ln -s "$(readlink .lake/packages)" "$tmp/.lake/packages"
+  ln -s "$(cd .lake/packages && pwd -P)" "$tmp/.lake/packages"
   if [ -d .lake/build ]; then
     cp -Rp .lake/build "$tmp/.lake/build"
   fi
