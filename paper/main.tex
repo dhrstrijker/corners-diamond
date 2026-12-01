@@ -236,7 +236,7 @@ Via the standard Ruzsa--Szemer\'edi reduction, a corner-free subset of $[N]^2$ o
 
 \section{Formal verification in Lean~4}\label{sec:lean}
 
-The entire elementary proof in Section~\ref{sec:elementary} has been formalized in Lean~4 (v4.33.1) with Mathlib in the accompanying library \texttt{CornersDiamond} (five modules, zero \texttt{sorry}, zero \texttt{decide}/\texttt{native\_decide}, standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only). The kernel-checked headline theorems are pinned against root-qualified Mathlib definitions in \texttt{Statements.lean} and replayed module by module through \texttt{leanchecker}:
+The entire elementary proof in Section~\ref{sec:elementary} has been formalized in Lean~4 (v4.33.1) with Mathlib in the accompanying library \texttt{CornersDiamond}\footnote{\url{https://github.com/dhrstrijker/corners-diamond}} (five modules, zero \texttt{sorry}, zero \texttt{decide}/\texttt{native\_decide}, standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only). The kernel-checked headline theorems are pinned against root-qualified Mathlib definitions in \texttt{Statements.lean} and replayed module by module through \texttt{leanchecker}:
 \begin{itemize}
 \item \texttt{cornerFree\_iff\_int}: equivalence between \texttt{CornerFree} on \texttt{Finset ($\N\times\N$)} and Green/Hunter's signed $\Z$-corner definition ($d\neq 0$).
 \item \texttt{exists\_cornerFree\_of\_intBall}: Proposition~\ref{prop:isolated} (purely finite, zero measure theory).

@@ -1,5 +1,7 @@
 # CornersDiamond — Formalized $\sqrt{2}$ Improvement for Corner-Free Sets in $[N]^2$
 
+[![Verify CornersDiamond Lean 4 Proof](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml/badge.svg)](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml)
+
 A minimal, self-contained proof and end-to-end **Lean 4 (v4.33.1 + Mathlib)** formalization of the sharp lower bound for corner-free subsets of $[N]^2 = \{0, 1, \dots, N-1\}^2$:
 
 $$r_\angle(N) \ge \frac{1}{400000}\,\frac{N^2}{\log_2 N}\,2^{-2\sqrt{\log_2(4/3)}\sqrt{\log_2 N}} \qquad \bigl(2\sqrt{\log_2(4/3)} \approx 1.288468\bigr)$$
