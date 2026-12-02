@@ -1,6 +1,7 @@
 # CornersDiamond — Formalized $\sqrt{2}$ Improvement for Corner-Free Sets in $[N]^2$
 
 [![Verify CornersDiamond Lean 4 Proof](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml/badge.svg)](https://github.com/dhrstrijker/corners-diamond/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733795.svg)](https://doi.org/10.5281/zenodo.24733795)
 
 > **Status & Transparency Notice**
 >
@@ -45,4 +46,4 @@ python3 verify/audit_lambda_a.py
 
 ## Companion Repository (Finite Abelian Groups)
 
-For the finite-group transfer of this Euclidean-ball mechanism to $H \times H$ (establishing $r_\angle(\mathbb{Z}_m^n) \ge (\sqrt{3}/2)^n m^{2n-2}/(25500\,n^{5/2})$, rate $2\sqrt{3} \approx 3.4641$ over $\mathbb{F}_2^n$ surpassing DeepMind FunSearch's $137^{1/4}$, $9\sqrt{3}/2 \approx 7.7942$ over $\mathbb{F}_3^n$, and an end-to-end Lean 4 formalization in even dimensions), see our companion repository [**`finite-corners-diamond`**](https://github.com/dhrstrijker/finite-corners-diamond).
+For the finite-group transfer of this Euclidean-ball mechanism to $H \times H$ (establishing $r_\angle(\mathbb{Z}_m^n) \ge (\sqrt{3}/2)^n m^{2n-2}/(25500\,n^{5/2})$, rate $2\sqrt{3} \approx 3.4641$ over $\mathbb{F}_2^n$ surpassing DeepMind FunSearch's $137^{1/4}$, $9\sqrt{3}/2 \approx 7.7942$ over $\mathbb{F}_3^n$, and an end-to-end Lean 4 formalization in even dimensions), see our companion repository [**`finite-corners-diamond`**](https://github.com/dhrstrijker/finite-corners-diamond) (Zenodo DOI: [10.5281/zenodo.24733799](https://doi.org/10.5281/zenodo.24733799)).
